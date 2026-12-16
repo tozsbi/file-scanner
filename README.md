@@ -1,44 +1,42 @@
 # file-scanner
 
-أداة تفحص الملفات وتكشف برامج سرقة الحسابات (stealers) المتنكّرة كبرامج غش أو أدوات للألعاب، **بدون ما تشغّل الملف**.
+A small static scanner that finds Discord-webhook and Telegram-bot stealers hidden in fake cheats and game tools, **without ever running the file**.
 
-A small static scanner that finds Discord-webhook / Telegram-bot stealers hidden in fake cheats and game tools, **without ever running the file**.
+## What it does
 
-## وش تسوي
+- Prints the file's SHA256 and MD5, with a ready VirusTotal link.
+- Detects the program type: plain EXE, .NET, PyInstaller (Python), or UPX-packed.
+- Searches for **Discord webhook URLs** and **Telegram bot tokens** in:
+  - plain text and UTF-16 strings
+  - base64-encoded strings
+  - the compressed contents of PyInstaller executables
+- Flags stealer-like strings: Discord token paths, browser password stores, crypto wallets, keyloggers.
+- If it finds a webhook, it prints a ready command to delete it, so stolen data stops reaching the attacker.
 
-- تطلّع بصمة الملف (SHA256 و MD5) مع رابط VirusTotal جاهز.
-- تعرف نوع البرنامج: EXE عادي، أو .NET، أو PyInstaller (Python)، أو مضغوط بـ UPX.
-- تدوّر على **روابط Discord webhook** و**توكنات بوتات Telegram** في:
-  - النص العادي ونصوص UTF-16
-  - النصوص المخفية بـ base64
-  - داخل ملفات PyInstaller المضغوطة
-- تدوّر على كلمات تدل على السرقة، مثل مسار توكن Discord وكلمات مرور المتصفح والمحافظ الرقمية.
-- لو لقت webhook، تعطيك أمر جاهز يحذفه، عشان المسروق ما يوصل للمخترق.
+## Usage
 
-## الاستخدام
-
-تحتاج Python 3.8 أو أحدث، وما تحتاج تثبّت أي مكتبة.
+Needs Python 3.8 or newer. No packages to install.
 
 ```powershell
 py -3 scanner.py "C:\Users\you\Downloads\file.exe"
 py -3 scanner.py "C:\Users\you\Downloads"
 ```
 
-## النتيجة
+## Verdicts
 
-| الحكم | المعنى |
+| Verdict | Meaning |
 |---|---|
-| 🔴 `DANGER` | لقت webhook أو توكن Telegram، يعني الملف يرسل بيانات لأحد |
-| 🟡 `SUSPICIOUS` | لقت 3 كلمات مشبوهة أو أكثر. **شيّك بنفسك**، لأن الكلمات العامة مثل `cookies` تطلع في برامج سليمة كثيرة |
-| 🟢 `Nothing obvious found` | ما لقت شي واضح. **هذا مو ضمان إن الملف نظيف** |
+| 🔴 `DANGER` | Found a webhook or Telegram token: the file sends data to someone |
+| 🟡 `SUSPICIOUS` | Found 3 or more stealer-like strings. **Check it yourself**: common words like `cookies` also appear in many clean programs |
+| 🟢 `Nothing obvious found` | Nothing clear was found. **This is not a guarantee the file is clean** |
 
-## وش ما تقدر تسويه
+## Limits
 
-- ما توقف البرامج وهي تشتغل. هي مو بديل لبرنامج الحماية.
-- ما تكشف البرامج المشفّرة بقوة، مثل PyArmor أو obfuscators برامج .NET.
-- ما تفك ملفات RAR أو ZIP. فك الضغط أول، **داخل VM**، وبعدها افحص.
+- It does not stop programs while they run. It is not a replacement for an antivirus.
+- It cannot see through strong obfuscation (PyArmor, .NET obfuscators).
+- It does not open RAR or ZIP archives. Extract first, **inside a VM**, then scan.
 
-## الاختبار
+## Tests
 
 ```powershell
 py -3 test_scanner.py
